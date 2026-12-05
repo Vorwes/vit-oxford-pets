@@ -114,9 +114,10 @@ test("a download that isn't a model is reported and never cached", async ({ base
 test("an unusable cached copy is discarded and downloaded again", async ({ baseURL }) => {
   await withCleanProfile(async (page, cachedEntries) => {
     // Seed the cache from a same-origin page before the app's worker runs.
-    await page.goto(new URL("examples/pug.jpg", baseURL).href);
+    // (A small text file: on the Space, images redirect to a CDN origin.)
+    await page.goto(new URL("worker.js", baseURL).href);
     const weightsUrl = await page.evaluate(async () => {
-      const src = await (await fetch("../app.js")).text();
+      const src = await (await fetch("app.js")).text();
       const rev = src.match(/MODEL_REVISION = "([0-9a-f]+)"/)[1];
       const url = `https://huggingface.co/Vorwes/vit-pet-classifier/resolve/${rev}/model.safetensors`;
       const cache = await caches.open("vit-pet-classifier-weights-v1");
