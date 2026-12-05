@@ -7,8 +7,7 @@ license.workspace = true
 
 [features]
 default = ["parallel"]
-# Lets the `image` crate use rayon for decoding (what the server always had).
-# Turned off for wasm, which has no threads.
+# Rayon-backed decoding in `image`. Off for wasm, which has no threads.
 parallel = ["image/rayon"]
 
 [dependencies]

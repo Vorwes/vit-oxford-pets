@@ -20,8 +20,7 @@ serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
 vit-pet-core = { path = "core", default-features = false }
 
-# Used only for the browser build (wasm-pack --profile wasm-release), so the
-# server's release profile stays exactly as it was.
+# Browser build only: wasm-pack --profile wasm-release.
 [profile.wasm-release]
 inherits = "release"
 codegen-units = 1

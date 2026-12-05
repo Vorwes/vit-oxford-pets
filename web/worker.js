@@ -1,5 +1,3 @@
-// Runs the model off the main thread so the page stays responsive.
-//
 // Messages in:  { type: "load", weightsUrl }
 //               { type: "predict", id, bytes }      bytes: ArrayBuffer of the image file
 // Messages out: { type: "progress", loaded, total }
@@ -16,8 +14,7 @@ let model = null;
 
 const post = (msg) => self.postMessage(msg);
 
-// Reads a response body into a single preallocated buffer while reporting
-// progress. Avoids holding both a list of chunks and a joined copy.
+// One preallocated buffer, so the download isn't held twice (chunks + joined copy).
 async function readWithProgress(response) {
   const total = Number(response.headers.get("Content-Length")) || 0;
   const reader = response.body.getReader();
@@ -28,7 +25,7 @@ async function readWithProgress(response) {
     const { done, value } = await reader.read();
     if (done) break;
     if (loaded + value.length > buffer.length) {
-      // No or wrong Content-Length: grow geometrically.
+      // No Content-Length: grow geometrically.
       const bigger = new Uint8Array(Math.max(buffer.length * 2, loaded + value.length));
       bigger.set(buffer.subarray(0, loaded));
       buffer = bigger;
@@ -48,8 +45,6 @@ async function readWithProgress(response) {
   return loaded === buffer.length ? buffer : buffer.slice(0, loaded);
 }
 
-// Returns the weights from the Cache API if present, otherwise downloads
-// and stores them. The URL is pinned to a commit, so it never goes stale.
 async function fetchWeights(url) {
   const cache = "caches" in self ? await caches.open(CACHE_NAME).catch(() => null) : null;
   const cached = cache ? await cache.match(url) : null;
@@ -83,13 +78,12 @@ async function load(weightsUrl) {
   await init();
 
   const t0 = performance.now();
-  let { bytes, fromCache } = await fetchWeights(weightsUrl);
+  const { bytes, fromCache } = await fetchWeights(weightsUrl);
   const downloadMs = performance.now() - t0;
 
   post({ type: "status", stage: "build" });
   const t1 = performance.now();
-  model = Classifier.load(bytes); // copies into wasm memory
-  bytes = null; // let the JS copy be collected
+  model = Classifier.load(bytes);
   const buildMs = performance.now() - t1;
 
   post({ type: "ready", fromCache, downloadMs, buildMs });

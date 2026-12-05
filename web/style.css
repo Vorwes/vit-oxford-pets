@@ -40,7 +40,6 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 
 h1, h2 { margin: 0; line-height: 1.1; }
 
-/* Intro */
 .intro h1 {
   font-size: var(--step-4);
   font-weight: 800;
@@ -53,7 +52,6 @@ h1, h2 { margin: 0; line-height: 1.1; }
   color: var(--muted);
 }
 
-/* Model status */
 .model-status {
   margin: 2rem 0 2.5rem;
   max-width: 38rem;
@@ -80,7 +78,6 @@ h1, h2 { margin: 0; line-height: 1.1; }
 .status-text { margin: 0.5rem 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .model-status[data-state="error"] .status-text { color: var(--error); }
 
-/* Two-column workbench */
 .workbench {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -88,7 +85,6 @@ h1, h2 { margin: 0; line-height: 1.1; }
   align-items: start;
 }
 
-/* Photo column */
 .dropzone {
   position: relative;
   display: grid;
@@ -152,12 +148,10 @@ h1, h2 { margin: 0; line-height: 1.1; }
 .example-list button[aria-pressed="true"] { border-color: var(--ink); }
 .example-list img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* Guesses column */
 .guesses h2 { font-size: var(--step-1); font-weight: 600; }
 .guess-state { margin: 0.5rem 0 0; color: var(--muted); max-width: 32rem; }
 .guess-state[data-tone="error"] { color: var(--error); }
 
-/* Shown while a prediction is queued or running. */
 .working { margin-top: 0.75rem; max-width: 20rem; }
 .working .meter-fill { width: 35%; animation: sweep 1.2s ease-in-out infinite alternate; }
 .elapsed { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
@@ -203,7 +197,6 @@ h1, h2 { margin: 0; line-height: 1.1; }
 
 .timing { margin: 1.5rem 0 0; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 
-/* How it works */
 .how {
   margin-top: 4rem;
   padding-top: 2rem;

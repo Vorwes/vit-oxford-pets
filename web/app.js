@@ -1,5 +1,3 @@
-// Page logic: picks images, talks to the worker, renders results.
-
 // Pinned to a commit of Vorwes/vit-pet-classifier so the cached copy can
 // never go stale. `?weights=<url>` overrides it (handy for local testing).
 const MODEL_REVISION = "33a8b43a17930b1c024fe37d77014c1bf085d6f9";
@@ -25,8 +23,8 @@ const exampleButtons = [...document.querySelectorAll(".example-list button")];
 const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
 
 let modelReady = false;
-let queued = null;   // image bytes waiting for the model
-let latestId = 0;    // only the newest request's result is shown
+let queued = null;
+let latestId = 0; // only the newest request's result is shown
 let previewUrl = null;
 let loadingFromCache = false;
 
@@ -53,9 +51,7 @@ function setGuessState(text, tone) {
   if (tone) guessState.dataset.tone = tone; else delete guessState.dataset.tone;
 }
 
-// Indeterminate bar plus a live elapsed-time counter while the worker is
-// busy. A single predict() call can't report partial progress, so this
-// shows that work is happening and for how long.
+// A single predict() call can't report partial progress, so show elapsed time.
 let workingTimer = null;
 function startWorking(label) {
   const t0 = performance.now();
@@ -111,7 +107,6 @@ async function useImage(blob, pressedButton) {
   run(await blob.arrayBuffer());
 }
 
-// Picking images
 fileInput.addEventListener("change", () => {
   const file = fileInput.files?.[0];
   if (file) useImage(file, null);
@@ -144,7 +139,6 @@ for (const button of exampleButtons) {
   });
 }
 
-// Worker messages
 worker.addEventListener("message", ({ data }) => {
   switch (data.type) {
     case "status":

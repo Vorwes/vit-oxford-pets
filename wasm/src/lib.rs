@@ -46,7 +46,6 @@ impl Classifier {
         self.predict_top_k(image, TOP_K)
     }
 
-    /// Same as `predict` with a caller-chosen `k`.
     #[wasm_bindgen(js_name = predictTopK)]
     pub fn predict_top_k(&self, image: &[u8], k: usize) -> Result<String, JsError> {
         let tensor = preprocess_image(image, &Device::Cpu).map_err(js_err)?;

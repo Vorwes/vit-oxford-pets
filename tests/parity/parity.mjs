@@ -29,7 +29,6 @@ const labels = Object.entries(JSON.parse(readFileSync(join(modelDir, "config.jso
   .sort((a, b) => Number(a[0]) - Number(b[0])).map(([, v]) => v);
 const argmax = (xs) => xs.reduce((best, x, i) => (x > xs[best] ? i : best), 0);
 
-// 1. Native.
 console.log(`native: ${images.length} images`);
 let t0 = performance.now();
 const native = JSON.parse(execFileSync("cargo", [
@@ -37,7 +36,6 @@ const native = JSON.parse(execFileSync("cargo", [
 ], { cwd: root, maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "inherit"] }).toString());
 const nativeMs = performance.now() - t0;
 
-// 2. Wasm (same artifact as the browser).
 const pkg = join(root, "web/pkg");
 const { default: init, Classifier } = await import(join(pkg, "vit_pet_wasm.js"));
 await init({ module_or_path: readFileSync(join(pkg, "vit_pet_wasm_bg.wasm")) });

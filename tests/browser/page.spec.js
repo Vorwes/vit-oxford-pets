@@ -32,7 +32,7 @@ test("classifies an uploaded photo from a clean profile, then reloads from cache
     // Upload right away; the page queues it until the model is ready.
     const t0 = Date.now();
     await page.setInputFiles("#file-input", testImage);
-    await expect(page.locator("#working")).toBeVisible(); // queued/running indicator
+    await expect(page.locator("#working")).toBeVisible();
     const first = page.locator(".result").first();
     await expect(first.locator(".result-name")).toHaveText("Yorkshire Terrier", { timeout: 18 * 60_000 });
     await expect(page.locator(".result")).toHaveCount(5);
@@ -57,7 +57,6 @@ test("classifies an uploaded photo from a clean profile, then reloads from cache
       timing: await page.locator("#timing").textContent(),
     };
 
-    // A file that isn't an image gets a clear message, not a crash.
     await page.setInputFiles("#file-input", {
       name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not an image"),
     });

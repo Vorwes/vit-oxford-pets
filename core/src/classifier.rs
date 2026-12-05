@@ -10,7 +10,6 @@ struct ModelConfig {
     id2label: HashMap<String, String>,
 }
 
-/// One entry of a top-k result.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Prediction {
     pub index: usize,
@@ -41,7 +40,6 @@ impl ImageClassifier {
         })
     }
 
-    /// Builds the model from `model.safetensors` bytes held in memory.
     /// The buffer is released once the model has been constructed.
     pub fn from_safetensors_bytes(
         config_json: &str,
@@ -70,8 +68,7 @@ impl ImageClassifier {
         Ok(self.model.forward(img)?)
     }
 
-    /// Label of the highest logit. This is what the server's `/predict`
-    /// returns, unchanged from before the workspace split.
+    /// Label of the highest logit.
     pub fn predict(&self, img: Tensor) -> Result<String> {
         let logits = self.logits(&img)?;
 
@@ -79,7 +76,6 @@ impl ImageClassifier {
         self.get_label(max_index)
     }
 
-    /// Softmax probabilities over all classes for one preprocessed image.
     pub fn probabilities(&self, img: &Tensor) -> Result<Vec<f32>> {
         let logits = self.logits(img)?.squeeze(0)?;
         let probs = candle_nn::ops::softmax(&logits, D::Minus1)?;
