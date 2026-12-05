@@ -1,0 +1,8 @@
+target/
+data/
+training/
+web/
+tests/
+test_images/
+.git/
+**/node_modules/

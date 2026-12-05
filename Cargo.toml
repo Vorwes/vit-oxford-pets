@@ -1,0 +1,27 @@
+[workspace]
+resolver = "3"
+members = ["core", "server", "wasm"]
+# `cargo build` / `cargo test` at the root cover the native crates only.
+# The wasm crate is built with wasm-pack (see scripts/build-web.sh).
+default-members = ["core", "server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1.0.102"
+candle-core = "0.9.2"
+candle-nn = "0.9.2"
+candle-transformers = "0.9.2"
+image = { version = "0.25.9", default-features = false }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+vit-pet-core = { path = "core", default-features = false }
+
+# Browser build only: wasm-pack --profile wasm-release.
+[profile.wasm-release]
+inherits = "release"
+codegen-units = 1
+lto = true

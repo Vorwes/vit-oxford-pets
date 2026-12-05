@@ -1,0 +1,22 @@
+[package]
+name = "vit-pet-wasm"
+description = "wasm-bindgen wrapper around vit-pet-core for in-browser inference"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anyhow.workspace = true
+candle-core.workspace = true
+console_error_panic_hook = "0.1.7"
+serde.workspace = true
+serde_json.workspace = true
+vit-pet-core.workspace = true
+wasm-bindgen = "0.2"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# rand (via candle) pulls getrandom 0.3; this selects its browser backend.
+getrandom = { version = "0.3", features = ["wasm_js"] }

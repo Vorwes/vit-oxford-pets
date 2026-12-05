@@ -1,0 +1,20 @@
+[package]
+name = "vit-pet-core"
+description = "ViT pet classifier: model, weight loading from bytes, preprocessing and top-k. No I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["parallel"]
+# Rayon-backed decoding in `image`. Off for wasm, which has no threads.
+parallel = ["image/rayon"]
+
+[dependencies]
+anyhow.workspace = true
+candle-core.workspace = true
+candle-nn.workspace = true
+candle-transformers.workspace = true
+image = { workspace = true, features = ["default-formats"] }
+serde.workspace = true
+serde_json.workspace = true

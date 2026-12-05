@@ -1,0 +1,350 @@
+{
+  "summary": {
+    "images": 37,
+    "top1_agreement": 37,
+    "max_abs_prob_diff": 1.599999999990498e-7,
+    "tolerance": 0.001,
+    "passed": true,
+    "wasm_size_bytes": 3009939,
+    "node_version": "v24.15.0",
+    "wasm_load_ms": 742,
+    "wasm_inference_ms_median": 1656,
+    "wasm_inference_ms_min": 1628,
+    "native_total_ms_incl_load": 30265
+  },
+  "rows": [
+    {
+      "image": "test_images/parity/abyssinian.jpg",
+      "native_top1": "abyssinian",
+      "wasm_top1": "abyssinian",
+      "native_p": 0.131888,
+      "wasm_p": 0.131888,
+      "max_abs_diff": 2.000000000335067e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/american_bulldog.jpg",
+      "native_top1": "boxer",
+      "wasm_top1": "boxer",
+      "native_p": 0.130363,
+      "wasm_p": 0.130363,
+      "max_abs_diff": 4.000000000670134e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/american_pit_bull_terrier.jpg",
+      "native_top1": "staffordshire_bull_terrier",
+      "wasm_top1": "staffordshire_bull_terrier",
+      "native_p": 0.116581,
+      "wasm_p": 0.116581,
+      "max_abs_diff": 2.4000000001245247e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/basset_hound.jpg",
+      "native_top1": "basset_hound",
+      "wasm_top1": "basset_hound",
+      "native_p": 0.191856,
+      "wasm_p": 0.191855,
+      "max_abs_diff": 5.000000000143778e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/beagle.jpg",
+      "native_top1": "beagle",
+      "wasm_top1": "beagle",
+      "native_p": 0.129729,
+      "wasm_p": 0.129729,
+      "max_abs_diff": 9.999999994736442e-9,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/bengal.jpg",
+      "native_top1": "bengal",
+      "wasm_top1": "bengal",
+      "native_p": 0.141062,
+      "wasm_p": 0.141062,
+      "max_abs_diff": 1.3000000001484047e-7,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/birman.jpg",
+      "native_top1": "birman",
+      "wasm_top1": "birman",
+      "native_p": 0.158503,
+      "wasm_p": 0.158503,
+      "max_abs_diff": 2.500000000071889e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/bombay.jpg",
+      "native_top1": "bombay",
+      "wasm_top1": "bombay",
+      "native_p": 0.144836,
+      "wasm_p": 0.144836,
+      "max_abs_diff": 1.599999999990498e-7,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/boxer.jpg",
+      "native_top1": "boxer",
+      "wasm_top1": "boxer",
+      "native_p": 0.086404,
+      "wasm_p": 0.086404,
+      "max_abs_diff": 2.500000000071889e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/british_shorthair.jpg",
+      "native_top1": "british_shorthair",
+      "wasm_top1": "british_shorthair",
+      "native_p": 0.154261,
+      "wasm_p": 0.154261,
+      "max_abs_diff": 7.999999998564711e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/chihuahua.jpg",
+      "native_top1": "chihuahua",
+      "wasm_top1": "chihuahua",
+      "native_p": 0.109029,
+      "wasm_p": 0.109029,
+      "max_abs_diff": 2.000000000335067e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/egyptian_mau.jpg",
+      "native_top1": "egyptian_mau",
+      "wasm_top1": "egyptian_mau",
+      "native_p": 0.153899,
+      "wasm_p": 0.153899,
+      "max_abs_diff": 1.9999999989472883e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/english_cocker_spaniel.jpg",
+      "native_top1": "english_cocker_spaniel",
+      "wasm_top1": "english_cocker_spaniel",
+      "native_p": 0.106489,
+      "wasm_p": 0.106489,
+      "max_abs_diff": 2.4999999986841104e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/english_setter.jpg",
+      "native_top1": "english_setter",
+      "wasm_top1": "english_setter",
+      "native_p": 0.139011,
+      "wasm_p": 0.139011,
+      "max_abs_diff": 4.000000000670134e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/german_shorthaired.jpg",
+      "native_top1": "german_shorthaired",
+      "wasm_top1": "german_shorthaired",
+      "native_p": 0.156475,
+      "wasm_p": 0.156475,
+      "max_abs_diff": 5.000000000143778e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/great_pyrenees.jpg",
+      "native_top1": "great_pyrenees",
+      "wasm_top1": "great_pyrenees",
+      "native_p": 0.177091,
+      "wasm_p": 0.177091,
+      "max_abs_diff": 5.999999999617422e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/havanese.jpg",
+      "native_top1": "havanese",
+      "wasm_top1": "havanese",
+      "native_p": 0.166526,
+      "wasm_p": 0.166526,
+      "max_abs_diff": 5.000000000143778e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/japanese_chin.jpg",
+      "native_top1": "japanese_chin",
+      "wasm_top1": "japanese_chin",
+      "native_p": 0.166177,
+      "wasm_p": 0.166177,
+      "max_abs_diff": 5.000000000143778e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/keeshond.jpg",
+      "native_top1": "keeshond",
+      "wasm_top1": "keeshond",
+      "native_p": 0.192007,
+      "wasm_p": 0.192007,
+      "max_abs_diff": 1.9999999989472883e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/leonberger.jpg",
+      "native_top1": "leonberger",
+      "wasm_top1": "leonberger",
+      "native_p": 0.11193,
+      "wasm_p": 0.11193,
+      "max_abs_diff": 2.4999999993779998e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/maine_coon.jpg",
+      "native_top1": "maine_coon",
+      "wasm_top1": "maine_coon",
+      "native_p": 0.143867,
+      "wasm_p": 0.143867,
+      "max_abs_diff": 2.999999999808711e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/miniature_pinscher.jpg",
+      "native_top1": "miniature_pinscher",
+      "wasm_top1": "miniature_pinscher",
+      "native_p": 0.119158,
+      "wasm_p": 0.119158,
+      "max_abs_diff": 1.9999999989472883e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/newfoundland.jpg",
+      "native_top1": "newfoundland",
+      "wasm_top1": "newfoundland",
+      "native_p": 0.168477,
+      "wasm_p": 0.168477,
+      "max_abs_diff": 1.59999999985172e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/persian.jpg",
+      "native_top1": "persian",
+      "wasm_top1": "persian",
+      "native_p": 0.157057,
+      "wasm_p": 0.157057,
+      "max_abs_diff": 3.00000000119649e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/pomeranian.jpg",
+      "native_top1": "pomeranian",
+      "wasm_top1": "pomeranian",
+      "native_p": 0.147853,
+      "wasm_p": 0.147853,
+      "max_abs_diff": 1.9999999989472883e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/pug.jpg",
+      "native_top1": "pug",
+      "wasm_top1": "pug",
+      "native_p": 0.18218,
+      "wasm_p": 0.182179,
+      "max_abs_diff": 3.9999999978945766e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/ragdoll.jpg",
+      "native_top1": "persian",
+      "wasm_top1": "persian",
+      "native_p": 0.111261,
+      "wasm_p": 0.111261,
+      "max_abs_diff": 2.500000000071889e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/russian_blue.jpg",
+      "native_top1": "russian_blue",
+      "wasm_top1": "russian_blue",
+      "native_p": 0.127337,
+      "wasm_p": 0.127337,
+      "max_abs_diff": 3.9999999978945766e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/saint_bernard.jpg",
+      "native_top1": "saint_bernard",
+      "wasm_top1": "saint_bernard",
+      "native_p": 0.160025,
+      "wasm_p": 0.160025,
+      "max_abs_diff": 2.9999999984209325e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/samoyed.jpg",
+      "native_top1": "samoyed",
+      "wasm_top1": "samoyed",
+      "native_p": 0.22234,
+      "wasm_p": 0.22234,
+      "max_abs_diff": 3.00000000119649e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/scottish_terrier.jpg",
+      "native_top1": "scottish_terrier",
+      "wasm_top1": "scottish_terrier",
+      "native_p": 0.117712,
+      "wasm_p": 0.117712,
+      "max_abs_diff": 1.9999999989472883e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/shiba_inu.jpg",
+      "native_top1": "shiba_inu",
+      "wasm_top1": "shiba_inu",
+      "native_p": 0.196316,
+      "wasm_p": 0.196316,
+      "max_abs_diff": 1.4999999999043556e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/siamese.jpg",
+      "native_top1": "birman",
+      "wasm_top1": "birman",
+      "native_p": 0.150253,
+      "wasm_p": 0.150253,
+      "max_abs_diff": 3.00000000119649e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/sphynx.jpg",
+      "native_top1": "sphynx",
+      "wasm_top1": "sphynx",
+      "native_p": 0.093479,
+      "wasm_p": 0.093479,
+      "max_abs_diff": 5.999999999617422e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/staffordshire_bull_terrier.jpg",
+      "native_top1": "staffordshire_bull_terrier",
+      "wasm_top1": "staffordshire_bull_terrier",
+      "native_p": 0.097132,
+      "wasm_p": 0.097132,
+      "max_abs_diff": 1.59999999985172e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/wheaten_terrier.jpg",
+      "native_top1": "wheaten_terrier",
+      "wasm_top1": "wheaten_terrier",
+      "native_p": 0.073566,
+      "wasm_p": 0.073566,
+      "max_abs_diff": 1.9999999989472883e-8,
+      "ok": true
+    },
+    {
+      "image": "test_images/parity/yorkshire_terrier.jpg",
+      "native_top1": "yorkshire_terrier",
+      "wasm_top1": "yorkshire_terrier",
+      "native_p": 0.209924,
+      "wasm_p": 0.209924,
+      "max_abs_diff": 1.500000000598245e-8,
+      "ok": true
+    }
+  ]
+}
