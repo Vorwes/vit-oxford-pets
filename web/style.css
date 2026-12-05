@@ -52,6 +52,36 @@ h1, h2 { margin: 0; line-height: 1.1; }
   color: var(--muted);
 }
 
+.breeds { margin-top: 1rem; max-width: 46rem; }
+.breeds summary {
+  width: fit-content;
+  color: var(--cobalt);
+  font-weight: 600;
+  cursor: pointer;
+}
+.breeds summary:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+.breeds > p { margin: 0.75rem 0 0; max-width: 38rem; font-size: var(--step-0); color: var(--muted); }
+.breed-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 2rem;
+  margin-top: 1.25rem;
+}
+.breed-groups h2 { font-size: var(--step-0); font-weight: 600; margin-bottom: 0.5rem; }
+.breed-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.7;
+}
+.breed-list li {
+  break-inside: avoid;
+  /* Hanging indent, so a wrapped name doesn't look like two breeds. */
+  padding-left: 1em;
+  text-indent: -1em;
+}
+.breed-list[data-species="dog"] { columns: 2; column-gap: 2rem; }
+
 .model-status {
   margin: 2rem 0 2.5rem;
   max-width: 38rem;
@@ -209,6 +239,8 @@ h1, h2 { margin: 0; line-height: 1.1; }
 
 @media (max-width: 760px) {
   body { padding-top: 1.5rem; }
+  .breed-groups { grid-template-columns: 1fr; gap: 1.25rem; }
+  .breed-list { columns: 2; column-gap: 1.25rem; font-size: 0.9375rem; }
   .workbench { grid-template-columns: 1fr; gap: 2rem; }
   .dropzone { aspect-ratio: 4 / 3; }
 }
