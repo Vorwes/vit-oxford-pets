@@ -20,9 +20,8 @@ const working = $("working");
 const elapsed = $("elapsed");
 const exampleButtons = [...document.querySelectorAll(".example-list button")];
 
-const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
-
 let modelReady = false;
+let modelFailed = false;
 let queued = null;
 let latestId = 0; // only the newest request's result is shown
 let previewUrl = null;
@@ -81,10 +80,13 @@ function renderResults(top) {
   }));
 }
 
-function run(bytes) {
-  const id = ++latestId;
-  results.dataset.busy = "true";
+function run(id, bytes) {
   timing.textContent = "";
+  if (modelFailed) {
+    setGuessState("No guesses until the model loads.", "error");
+    return;
+  }
+  results.dataset.busy = "true";
   if (!modelReady) {
     queued = { id, bytes };
     setGuessState("Your photo will be checked as soon as the model is ready.");
@@ -96,7 +98,23 @@ function run(bytes) {
   worker.postMessage({ type: "predict", id, bytes }, [bytes]);
 }
 
-async function useImage(blob, pressedButton) {
+// The request id is taken before any await, so whichever image the user
+// picked last wins even if an earlier one finishes loading later.
+async function useImage(getBlob, pressedButton) {
+  const id = ++latestId;
+  let blob, bytes;
+  try {
+    blob = await getBlob();
+    if (id !== latestId) return;
+    bytes = await blob.arrayBuffer();
+  } catch (e) {
+    if (id !== latestId) return;
+    stopWorking();
+    results.dataset.busy = "false";
+    setGuessState(`${e.message} Try another example or use your own photo.`, "error");
+    return;
+  }
+  if (id !== latestId) return;
   exampleButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === pressedButton)));
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(blob);
@@ -104,12 +122,23 @@ async function useImage(blob, pressedButton) {
   preview.alt = pressedButton ? pressedButton.querySelector("img").alt : "Your photo";
   preview.hidden = false;
   dropzone.dataset.state = "filled";
-  run(await blob.arrayBuffer());
+  run(id, bytes);
+}
+
+async function fetchExample(button) {
+  let res;
+  try {
+    res = await fetch(button.dataset.src);
+  } catch {
+    throw new Error("Couldn't load that example: check your connection.");
+  }
+  if (!res.ok) throw new Error(`Couldn't load that example (HTTP ${res.status}).`);
+  return res.blob();
 }
 
 fileInput.addEventListener("change", () => {
   const file = fileInput.files?.[0];
-  if (file) useImage(file, null);
+  if (file) useImage(() => file, null);
   fileInput.value = ""; // allow picking the same file again
 });
 
@@ -126,20 +155,25 @@ dropzone.addEventListener("drop", (e) => {
   e.preventDefault();
   const file = [...(e.dataTransfer?.files ?? [])].find((f) => f.type.startsWith("image/"))
     ?? e.dataTransfer?.files?.[0];
-  if (file) useImage(file, null);
+  if (file) useImage(() => file, null);
 });
 // Dropping outside the zone shouldn't navigate away from the page.
 window.addEventListener("dragover", (e) => e.preventDefault());
 window.addEventListener("drop", (e) => e.preventDefault());
 
 for (const button of exampleButtons) {
-  button.addEventListener("click", async () => {
-    const res = await fetch(button.dataset.src);
-    useImage(await res.blob(), button);
-  });
+  button.addEventListener("click", () => useImage(() => fetchExample(button), button));
 }
 
-worker.addEventListener("message", ({ data }) => {
+function failQueued(message) {
+  if (!queued) return;
+  queued = null;
+  stopWorking();
+  results.dataset.busy = "false";
+  setGuessState(message, "error");
+}
+
+function onWorkerMessage({ data }) {
   switch (data.type) {
     case "status":
       if (data.stage === "init") setStatus("busy", "Starting the WebAssembly runtime…");
@@ -189,29 +223,47 @@ worker.addEventListener("message", ({ data }) => {
       break;
 
     case "error":
-      if (data.fatal) {
+      if (data.kind === "load") {
+        modelReady = false;
+        modelFailed = true;
         setStatus("error", `The model couldn't be loaded. ${data.message} Reload the page to try again.`);
-        if (queued) {
-          stopWorking();
-          setGuessState("No guesses until the model loads.", "error");
-        }
+        failQueued("No guesses until the model loads.");
         return;
+      }
+      console.error(data.message);
+      if (data.kind === "crash") {
+        // The wasm instance is unusable after a trap: start a fresh worker,
+        // which reloads the model (from the cache when available).
+        startWorker();
       }
       if (data.id !== latestId) return;
       stopWorking();
       results.dataset.busy = "false";
       results.replaceChildren();
-      setGuessState(
-        "That file couldn't be read as an image. Try a JPEG, PNG, WebP, GIF, BMP or TIFF photo.",
-        "error",
-      );
-      console.error(data.message);
+      setGuessState({
+        unreadable: "That file couldn't be read as an image. Try a JPEG, PNG, WebP, GIF, BMP or TIFF photo.",
+        crash: "The model ran out of memory or crashed on this photo, so it's being reloaded. Try a smaller photo.",
+      }[data.kind] ?? `The model couldn't classify this photo: ${data.message}`, "error");
       break;
   }
-});
+}
 
-worker.addEventListener("error", (e) => {
+function onWorkerError(e) {
+  modelReady = false;
+  modelFailed = true;
   setStatus("error", `The model worker failed to start (${e.message || "unknown error"}). Try a recent version of Chrome, Firefox, Safari or Edge.`);
-});
+  failQueued("No guesses until the model loads.");
+}
 
-worker.postMessage({ type: "load", weightsUrl });
+let worker = null;
+function startWorker() {
+  worker?.terminate();
+  modelReady = false;
+  modelFailed = false;
+  worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+  worker.addEventListener("message", onWorkerMessage);
+  worker.addEventListener("error", onWorkerError);
+  worker.postMessage({ type: "load", weightsUrl });
+}
+
+startWorker();

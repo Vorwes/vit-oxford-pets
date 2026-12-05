@@ -47,18 +47,23 @@ jobs:
               with:
                   node-version: 24
 
-            - name: Download Model from Huggingface
+            - name: Download Model from Huggingface (revision the page pins)
               run: |
+                  REV=$(grep -oP 'MODEL_REVISION = "\K[0-9a-f]+' web/app.js)
                   mkdir -p ./models/vit-pets-final
                   cd ./models/vit-pets-final
-                  curl -L -O https://huggingface.co/Vorwes/vit-pet-classifier/resolve/main/model.safetensors
-                  curl -L -O https://huggingface.co/Vorwes/vit-pet-classifier/resolve/main/config.json
+                  curl -fL -O https://huggingface.co/Vorwes/vit-pet-classifier/resolve/$REV/model.safetensors
+                  curl -fL -O https://huggingface.co/Vorwes/vit-pet-classifier/resolve/$REV/config.json
+                  cmp config.json ../../wasm/assets/config.json
 
             - name: Build wasm package
               run: scripts/build-web.sh
 
             - name: Parity test (native vs wasm, 37 images)
               run: node tests/parity/parity.mjs
+
+            - name: Page unit tests
+              run: node --test tests/web/download.test.mjs
     build-and-push-docker:
         name: Build and Push Docker Image
         runs-on: ubuntu-latest

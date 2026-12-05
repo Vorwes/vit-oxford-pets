@@ -1,92 +1,102 @@
 // Messages in:  { type: "load", weightsUrl }
 //               { type: "predict", id, bytes }      bytes: ArrayBuffer of the image file
-// Messages out: { type: "progress", loaded, total }
+// Messages out: { type: "progress", loaded, total }  total is 0 when unknown
 //               { type: "status", stage }           "init" | "download" | "cache" | "build"
 //               { type: "ready", fromCache, downloadMs, buildMs }
 //               { type: "result", id, top, ms }     top: [{ index, label, probability }]
-//               { type: "error", id, message, fatal }
+//               { type: "error", id, message, kind } kind: "load" | "unreadable" | "crash" | "failed"
 
 import init, { Classifier } from "./pkg/vit_pet_wasm.js";
+import { readWithProgress as readBody } from "./download.js";
 
-const CACHE_NAME = "vit-pet-classifier-weights-v1";
+const CACHE_PREFIX = "vit-pet-classifier-weights-";
+const CACHE_NAME = `${CACHE_PREFIX}v1`;
+// Must match UNREADABLE_IMAGE in wasm/src/lib.rs.
+const UNREADABLE_IMAGE = "Unreadable image";
 
 let model = null;
 
 const post = (msg) => self.postMessage(msg);
+const readWithProgress = (response) =>
+  readBody(response, (loaded, total) => post({ type: "progress", loaded, total }));
 
-// One preallocated buffer, so the download isn't held twice (chunks + joined copy).
-async function readWithProgress(response) {
-  const total = Number(response.headers.get("Content-Length")) || 0;
-  const reader = response.body.getReader();
-  let buffer = new Uint8Array(total || 64 << 20);
-  let loaded = 0;
-  let lastPost = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (loaded + value.length > buffer.length) {
-      // No Content-Length: grow geometrically.
-      const bigger = new Uint8Array(Math.max(buffer.length * 2, loaded + value.length));
-      bigger.set(buffer.subarray(0, loaded));
-      buffer = bigger;
-    }
-    buffer.set(value, loaded);
-    loaded += value.length;
-    const now = performance.now();
-    if (now - lastPost > 100) {
-      post({ type: "progress", loaded, total });
-      lastPost = now;
-    }
-  }
-  post({ type: "progress", loaded, total: total || loaded });
-  if (total && loaded !== total) {
-    throw new Error(`Model download stopped at ${loaded} of ${total} bytes.`);
-  }
-  return loaded === buffer.length ? buffer : buffer.slice(0, loaded);
+async function openCache() {
+  if (!("caches" in self)) return null;
+  return caches.open(CACHE_NAME).catch(() => null);
 }
 
-async function fetchWeights(url) {
-  const cache = "caches" in self ? await caches.open(CACHE_NAME).catch(() => null) : null;
+// Keeps only the current weights: entries for other URLs and caches from
+// older CACHE_NAME versions would otherwise pile up at 343 MB each.
+async function pruneCaches(cache, keepUrl) {
+  for (const request of await cache.keys()) {
+    if (request.url !== keepUrl) await cache.delete(request);
+  }
+  for (const name of await caches.keys()) {
+    if (name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME) await caches.delete(name);
+  }
+}
+
+function build(bytes) {
+  post({ type: "status", stage: "build" });
+  const t0 = performance.now();
+  model = Classifier.load(bytes);
+  return performance.now() - t0;
+}
+
+async function load(url) {
+  post({ type: "status", stage: "init" });
+  await init();
+  const cache = await openCache();
+
+  const t0 = performance.now();
   const cached = cache ? await cache.match(url) : null;
   if (cached) {
     post({ type: "status", stage: "cache" });
-    return { bytes: await readWithProgress(cached), fromCache: true };
+    try {
+      const bytes = await readWithProgress(cached);
+      const downloadMs = performance.now() - t0;
+      const buildMs = build(bytes);
+      post({ type: "ready", fromCache: true, downloadMs, buildMs });
+      return;
+    } catch (e) {
+      // A cached copy that can't be read or built would fail on every
+      // visit; drop it and download again.
+      console.warn("Discarding unusable cached weights:", e);
+      await cache.delete(url);
+    }
   }
 
+  const t1 = performance.now();
   post({ type: "status", stage: "download" });
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Model download failed: HTTP ${response.status} from ${new URL(url).host}.`);
   }
   const bytes = await readWithProgress(response);
+  const downloadMs = performance.now() - t1;
+  // Built before caching, so a bad download is never stored.
+  const buildMs = build(bytes);
+
   if (cache) {
     try {
       await cache.put(url, new Response(bytes, {
         headers: { "Content-Type": "application/octet-stream", "Content-Length": String(bytes.length) },
       }));
+      await pruneCaches(cache, url);
     } catch (e) {
       // Quota exceeded or private mode: the page still works, it just
       // downloads again next visit.
       console.warn("Could not cache model weights:", e);
     }
   }
-  return { bytes, fromCache: false };
+  post({ type: "ready", fromCache: false, downloadMs, buildMs });
 }
 
-async function load(weightsUrl) {
-  post({ type: "status", stage: "init" });
-  await init();
-
-  const t0 = performance.now();
-  const { bytes, fromCache } = await fetchWeights(weightsUrl);
-  const downloadMs = performance.now() - t0;
-
-  post({ type: "status", stage: "build" });
-  const t1 = performance.now();
-  model = Classifier.load(bytes);
-  const buildMs = performance.now() - t1;
-
-  post({ type: "ready", fromCache, downloadMs, buildMs });
+function errorKind(e) {
+  // A trap (panic, out of memory) leaves the wasm instance unusable.
+  if (e instanceof WebAssembly.RuntimeError) return "crash";
+  if (String(e?.message).startsWith(UNREADABLE_IMAGE)) return "unreadable";
+  return "failed";
 }
 
 self.addEventListener("message", async ({ data }) => {
@@ -94,7 +104,8 @@ self.addEventListener("message", async ({ data }) => {
     try {
       await load(data.weightsUrl);
     } catch (e) {
-      post({ type: "error", message: String(e?.message ?? e), fatal: true });
+      model = null;
+      post({ type: "error", message: String(e?.message ?? e), kind: "load" });
     }
   } else if (data.type === "predict") {
     try {
@@ -103,7 +114,9 @@ self.addEventListener("message", async ({ data }) => {
       const top = JSON.parse(model.predict(new Uint8Array(data.bytes)));
       post({ type: "result", id: data.id, top, ms: performance.now() - t0 });
     } catch (e) {
-      post({ type: "error", id: data.id, message: String(e?.message ?? e), fatal: false });
+      const kind = errorKind(e);
+      if (kind === "crash") model = null;
+      post({ type: "error", id: data.id, message: String(e?.message ?? e), kind });
     }
   }
 });

@@ -5,12 +5,12 @@
     "max_abs_prob_diff": 1.599999999990498e-7,
     "tolerance": 0.001,
     "passed": true,
-    "wasm_size_bytes": 3009903,
+    "wasm_size_bytes": 3009939,
     "node_version": "v24.15.0",
-    "wasm_load_ms": 714,
-    "wasm_inference_ms_median": 1605,
-    "wasm_inference_ms_min": 1586,
-    "native_total_ms_incl_load": 28786
+    "wasm_load_ms": 742,
+    "wasm_inference_ms_median": 1656,
+    "wasm_inference_ms_min": 1628,
+    "native_total_ms_incl_load": 30265
   },
   "rows": [
     {

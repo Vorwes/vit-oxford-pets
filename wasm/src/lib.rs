@@ -21,6 +21,10 @@ const CONFIG_JSON: &str = include_str!("../assets/config.json");
 
 const TOP_K: usize = 5;
 
+/// Prefix of the error `predict` returns when the bytes can't be decoded as
+/// an image. The page's worker matches on it (UNREADABLE_IMAGE in web/worker.js).
+const UNREADABLE_IMAGE: &str = "Unreadable image";
+
 #[wasm_bindgen]
 pub struct Classifier {
     model: ImageClassifier,
@@ -48,7 +52,8 @@ impl Classifier {
 
     #[wasm_bindgen(js_name = predictTopK)]
     pub fn predict_top_k(&self, image: &[u8], k: usize) -> Result<String, JsError> {
-        let tensor = preprocess_image(image, &Device::Cpu).map_err(js_err)?;
+        let tensor = preprocess_image(image, &Device::Cpu)
+            .map_err(|e| JsError::new(&format!("{UNREADABLE_IMAGE}: {e:#}")))?;
         let top = self.model.predict_top_k(&tensor, k).map_err(js_err)?;
         Ok(serde_json::to_string(&top)?)
     }
