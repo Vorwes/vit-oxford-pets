@@ -32,6 +32,7 @@ test("classifies an uploaded photo from a clean profile, then reloads from cache
     // Upload right away; the page queues it until the model is ready.
     const t0 = Date.now();
     await page.setInputFiles("#file-input", testImage);
+    await expect(page.locator("#working")).toBeVisible(); // queued/running indicator
     const first = page.locator(".result").first();
     await expect(first.locator(".result-name")).toHaveText("Yorkshire Terrier", { timeout: 18 * 60_000 });
     await expect(page.locator(".result")).toHaveCount(5);
@@ -48,7 +49,9 @@ test("classifies an uploaded photo from a clean profile, then reloads from cache
     await page.reload();
     await expect(page.locator("#status-text")).toContainText("Loaded from cache", { timeout: 5 * 60_000 });
     await page.getByRole("button", { name: "Samoyed" }).click();
+    await expect(page.locator("#elapsed")).toContainText("Running the model");
     await expect(first.locator(".result-name")).toHaveText("Samoyed", { timeout: 60_000 });
+    await expect(page.locator("#working")).toBeHidden();
     const secondRun = {
       status: await page.locator("#status-text").textContent(),
       timing: await page.locator("#timing").textContent(),

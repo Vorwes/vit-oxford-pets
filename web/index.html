@@ -55,6 +55,10 @@
     <section class="guesses" aria-labelledby="guesses-title">
       <h2 id="guesses-title">Five best guesses</h2>
       <p id="guess-state" class="guess-state" aria-live="polite">Pick a photo or one of the examples to see what the model thinks.</p>
+      <div id="working" class="working" hidden>
+        <div class="meter"><div class="meter-fill"></div></div>
+        <p id="elapsed" class="elapsed"></p>
+      </div>
       <ol id="results" class="results" data-testid="results"></ol>
       <p id="timing" class="timing"></p>
     </section>

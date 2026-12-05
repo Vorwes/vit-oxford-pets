@@ -157,6 +157,11 @@ h1, h2 { margin: 0; line-height: 1.1; }
 .guess-state { margin: 0.5rem 0 0; color: var(--muted); max-width: 32rem; }
 .guess-state[data-tone="error"] { color: var(--error); }
 
+/* Shown while a prediction is queued or running. */
+.working { margin-top: 0.75rem; max-width: 20rem; }
+.working .meter-fill { width: 35%; animation: sweep 1.2s ease-in-out infinite alternate; }
+.elapsed { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+
 .results {
   margin: 1.5rem 0 0;
   padding: 0;
@@ -217,5 +222,6 @@ h1, h2 { margin: 0; line-height: 1.1; }
 
 @media (prefers-reduced-motion: reduce) {
   .meter-fill { transition: none; }
-  .model-status[data-state="busy"] .meter-fill { animation: none; width: 100%; opacity: 0.5; margin-left: 0; }
+  .model-status[data-state="busy"] .meter-fill,
+  .working .meter-fill { animation: none; width: 100%; opacity: 0.5; margin-left: 0; }
 }

@@ -18,6 +18,8 @@ const preview = $("preview");
 const guessState = $("guess-state");
 const results = $("results");
 const timing = $("timing");
+const working = $("working");
+const elapsed = $("elapsed");
 const exampleButtons = [...document.querySelectorAll(".example-list button")];
 
 const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
@@ -51,6 +53,24 @@ function setGuessState(text, tone) {
   if (tone) guessState.dataset.tone = tone; else delete guessState.dataset.tone;
 }
 
+// Indeterminate bar plus a live elapsed-time counter while the worker is
+// busy. A single predict() call can't report partial progress, so this
+// shows that work is happening and for how long.
+let workingTimer = null;
+function startWorking(label) {
+  const t0 = performance.now();
+  stopWorking();
+  working.hidden = false;
+  const tick = () => { elapsed.textContent = `${label} ${seconds(performance.now() - t0)} s`; };
+  tick();
+  workingTimer = setInterval(tick, 100);
+}
+function stopWorking() {
+  clearInterval(workingTimer);
+  workingTimer = null;
+  working.hidden = true;
+}
+
 function renderResults(top) {
   results.replaceChildren(...top.map(({ label, probability }) => {
     const li = document.createElement("li");
@@ -72,9 +92,11 @@ function run(bytes) {
   if (!modelReady) {
     queued = { id, bytes };
     setGuessState("Your photo will be checked as soon as the model is ready.");
+    startWorking("Waiting for the model:");
     return;
   }
   setGuessState("Looking at your photo…");
+  startWorking("Running the model:");
   worker.postMessage({ type: "predict", id, bytes }, [bytes]);
 }
 
@@ -157,6 +179,7 @@ worker.addEventListener("message", ({ data }) => {
         queued = null;
         if (id === latestId) {
           setGuessState("Looking at your photo…");
+          startWorking("Running the model:");
           worker.postMessage({ type: "predict", id, bytes }, [bytes]);
         }
       }
@@ -164,6 +187,7 @@ worker.addEventListener("message", ({ data }) => {
 
     case "result":
       if (data.id !== latestId) return;
+      stopWorking();
       results.dataset.busy = "false";
       setGuessState("");
       renderResults(data.top);
@@ -173,10 +197,14 @@ worker.addEventListener("message", ({ data }) => {
     case "error":
       if (data.fatal) {
         setStatus("error", `The model couldn't be loaded. ${data.message} Reload the page to try again.`);
-        if (queued) setGuessState("No guesses until the model loads.", "error");
+        if (queued) {
+          stopWorking();
+          setGuessState("No guesses until the model loads.", "error");
+        }
         return;
       }
       if (data.id !== latestId) return;
+      stopWorking();
       results.dataset.busy = "false";
       results.replaceChildren();
       setGuessState(
