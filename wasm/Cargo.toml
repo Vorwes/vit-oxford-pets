@@ -14,7 +14,7 @@ candle-core.workspace = true
 console_error_panic_hook = "0.1.7"
 serde.workspace = true
 serde_json.workspace = true
-vit-pet-core = { workspace = true, default-features = false }
+vit-pet-core.workspace = true
 wasm-bindgen = "0.2"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

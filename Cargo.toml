@@ -18,7 +18,7 @@ candle-transformers = "0.9.2"
 image = { version = "0.25.9", default-features = false }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
-vit-pet-core = { path = "core" }
+vit-pet-core = { path = "core", default-features = false }
 
 # Used only for the browser build (wasm-pack --profile wasm-release), so the
 # server's release profile stays exactly as it was.
