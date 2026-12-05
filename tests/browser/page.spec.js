@@ -17,7 +17,9 @@ test("classifies an uploaded photo from a clean profile, then reloads from cache
   try {
     const page = context.pages()[0] ?? await context.newPage();
     page.on("pageerror", (e) => errors.push(e.message));
-    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    page.on("console", (m) => {
+      if (m.type() === "error" && !/format could not be determined|Unsupported|decode/i.test(m.text())) errors.push(m.text());
+    });
 
     await page.goto(baseURL);
     await expect(page.getByRole("heading", { name: "Which breed is this?" })).toBeVisible();
@@ -51,6 +53,13 @@ test("classifies an uploaded photo from a clean profile, then reloads from cache
       status: await page.locator("#status-text").textContent(),
       timing: await page.locator("#timing").textContent(),
     };
+
+    // A file that isn't an image gets a clear message, not a crash.
+    await page.setInputFiles("#file-input", {
+      name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not an image"),
+    });
+    await expect(page.locator("#guess-state")).toContainText("couldn't be read as an image");
+    await expect(page.locator(".result")).toHaveCount(0);
 
     console.log(JSON.stringify({ baseURL, firstRun, secondRun }, null, 2));
     test.info().annotations.push({ type: "timings", description: JSON.stringify({ firstRun, secondRun }) });

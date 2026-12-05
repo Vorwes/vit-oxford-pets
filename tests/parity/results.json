@@ -7,10 +7,10 @@
     "passed": true,
     "wasm_size_bytes": 3009903,
     "node_version": "v24.15.0",
-    "wasm_load_ms": 630,
-    "wasm_inference_ms_median": 1665,
-    "wasm_inference_ms_min": 1616,
-    "native_total_ms_incl_load": 119867
+    "wasm_load_ms": 714,
+    "wasm_inference_ms_median": 1605,
+    "wasm_inference_ms_min": 1586,
+    "native_total_ms_incl_load": 28786
   },
   "rows": [
     {
