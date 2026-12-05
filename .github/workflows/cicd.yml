@@ -26,8 +26,39 @@ jobs:
                   curl -L -O https://huggingface.co/Vorwes/vit-pet-classifier/resolve/main/config.json
 
             - name: Run cargo test
-              working-directory: ./serving
               run: cargo test
+    wasm-parity:
+        name: Build wasm and check parity with native
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v6
+
+            - name: Install Rust toolchain
+              uses: dtolnay/rust-toolchain@stable
+              with:
+                  targets: wasm32-unknown-unknown
+
+            - name: Install wasm-pack
+              run: cargo install wasm-pack --locked
+
+            - name: Set up Node
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+
+            - name: Download Model from Huggingface
+              run: |
+                  mkdir -p ./models/vit-pets-final
+                  cd ./models/vit-pets-final
+                  curl -L -O https://huggingface.co/Vorwes/vit-pet-classifier/resolve/main/model.safetensors
+                  curl -L -O https://huggingface.co/Vorwes/vit-pet-classifier/resolve/main/config.json
+
+            - name: Build wasm package
+              run: scripts/build-web.sh
+
+            - name: Parity test (native vs wasm, 37 images)
+              run: node tests/parity/parity.mjs
     build-and-push-docker:
         name: Build and Push Docker Image
         runs-on: ubuntu-latest

@@ -4,7 +4,7 @@ __pycache__/
 training/notebooks/.ipynb_checkpoints/
 
 # Rust
-serving/target/
+target/
 
 # Large Files
 data/
@@ -12,3 +12,11 @@ models/
 
 # IDE
 .zed/
+
+# Browser build output
+web/pkg/
+
+# Browser tests
+tests/browser/node_modules/
+tests/browser/test-results/
+tests/browser/playwright-report/

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which breed is this? ViT pet classifier in your browser</title>
+  <meta name="description" content="Drop a photo of a cat or dog. A vision transformer runs on your device and names the five most likely of 37 breeds.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="intro">
+    <h1>Which breed is this?</h1>
+    <p>
+      Drop a photo of a cat or dog. A vision transformer runs on your device
+      and names the five most likely of 37 breeds. Your photo never leaves
+      the browser.
+    </p>
+  </header>
+
+  <section class="model-status" aria-label="Model status">
+    <div class="meter" role="progressbar" aria-labelledby="status-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="meter-fill" id="meter-fill"></div>
+    </div>
+    <p id="status-text" class="status-text" aria-live="polite">Starting up…</p>
+  </section>
+
+  <main class="workbench">
+    <section class="photo" aria-label="Your photo">
+      <label class="dropzone" id="dropzone" for="file-input" data-state="empty">
+        <input type="file" id="file-input" accept="image/*">
+        <img id="preview" alt="" hidden>
+        <span class="dropzone-prompt">
+          <strong>Drop a photo here</strong>
+          <span>or click to choose a file</span>
+        </span>
+      </label>
+
+      <div class="examples">
+        <p class="examples-title" id="examples-title">Or try one of these</p>
+        <ul class="example-list" aria-labelledby="examples-title">
+          <li><button type="button" data-src="examples/yorkshire_terrier.jpg"><img src="examples/yorkshire_terrier.jpg" alt="Yorkshire terrier"></button></li>
+          <li><button type="button" data-src="examples/bengal.jpg"><img src="examples/bengal.jpg" alt="Bengal cat"></button></li>
+          <li><button type="button" data-src="examples/samoyed.jpg"><img src="examples/samoyed.jpg" alt="Samoyed"></button></li>
+          <li><button type="button" data-src="examples/pug.jpg"><img src="examples/pug.jpg" alt="Pug"></button></li>
+          <li><button type="button" data-src="examples/shiba_inu.jpg"><img src="examples/shiba_inu.jpg" alt="Shiba inu"></button></li>
+          <li><button type="button" data-src="examples/persian.jpg"><img src="examples/persian.jpg" alt="Persian cat"></button></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="guesses" aria-labelledby="guesses-title">
+      <h2 id="guesses-title">Five best guesses</h2>
+      <p id="guess-state" class="guess-state" aria-live="polite">Pick a photo or one of the examples to see what the model thinks.</p>
+      <ol id="results" class="results" data-testid="results"></ol>
+      <p id="timing" class="timing"></p>
+    </section>
+  </main>
+
+  <footer class="how">
+    <h2>How it works</h2>
+    <p>
+      The model is <a href="https://huggingface.co/google/vit-base-patch16-224-in21k">ViT-Base/16</a>
+      fine-tuned on the <a href="https://www.robots.ox.ac.uk/~vgg/data/pets/">Oxford-IIIT Pet</a> dataset.
+      The same Rust code that powers the project's API server, built on
+      <a href="https://github.com/huggingface/candle">candle</a>, is compiled to WebAssembly and runs
+      in a background worker. It resizes your photo to 224×224 and scores it against all 37 breeds.
+    </p>
+    <p>
+      The first visit downloads the 343&nbsp;MB model from
+      <a href="https://huggingface.co/Vorwes/vit-pet-classifier">the model repo</a> once. Later visits
+      load it from your browser's cache. Source code is on
+      <a href="https://github.com/Vorwes/vit-oxford-pets">GitHub</a>.
+    </p>
+  </footer>
+</body>
+</html>
