@@ -41,6 +41,12 @@ test("classifies an uploaded photo from a clean profile, then reloads from cache
     await expect(page.getByRole("heading", { name: "Which breed is this?" })).toBeVisible();
     expect(await cachedEntries()).toEqual([]);
 
+    const breeds = page.locator(".breed-list li");
+    await expect(breeds.first()).toBeHidden();
+    await page.getByText("Which breeds can it recognize?").click();
+    await expect(breeds).toHaveCount(37);
+    await expect(page.getByText("Yorkshire Terrier", { exact: true })).toBeVisible();
+
     // Upload right away; the page queues it until the model is ready.
     const t0 = Date.now();
     await page.setInputFiles("#file-input", testImage);

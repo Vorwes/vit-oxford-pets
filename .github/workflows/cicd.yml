@@ -63,7 +63,7 @@ jobs:
               run: node tests/parity/parity.mjs
 
             - name: Page unit tests
-              run: node --test tests/web/download.test.mjs
+              run: node --test tests/web/download.test.mjs tests/web/breeds.test.mjs
     build-and-push-docker:
         name: Build and Push Docker Image
         runs-on: ubuntu-latest
